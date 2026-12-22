@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI 채팅 콘솔</title>
+<title>OpenCard AI Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -238,7 +238,7 @@ details.adv>div{padding-top:12px}
 <div class="app" id="app">
   <aside class="side" id="side">
     <div class="side-top">
-      <div class="brand">AI 채팅 콘솔</div>
+      <div class="brand">OpenCard AI Studio</div>
       <button class="btn primary" id="newChat" data-ic="plus">새 대화</button>
     </div>
     <input class="input" id="convSearch" type="search" placeholder="대화 검색" aria-label="대화 검색">
@@ -972,7 +972,7 @@ function renderList(){
   const items=convs.filter(c=>(c.messages.length||c===cur)&&(!q||c.title.toLowerCase().includes(q)||c.messages.some(m=>m.text&&m.text.toLowerCase().includes(q)))).sort((a,b)=>b.updated-a.updated);
   $('#convList').innerHTML=items.length?items.map(c=>`<div class="conv${c===cur?' active':''}" data-id="${c.id}" role="button" tabindex="0"><span class="ct">${esc(c.title)}</span><button class="conv-del" data-del="${c.id}" aria-label="대화 삭제" title="삭제">삭제</button></div>`).join(''):'<div class="empty-list">대화가 없습니다.</div>';
   $('#convTitle').textContent=cur?cur.title:'새 대화';
-  document.title=(cur&&cur.messages.length?cur.title+' · ':'')+'AI 채팅 콘솔';
+  document.title=(cur&&cur.messages.length?cur.title+' · ':'')+'OpenCard AI Studio';
 }
 $('#convList').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');
