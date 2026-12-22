@@ -517,7 +517,7 @@ async function openAccountManage(){
   let route=null;
   try{const r=await fetch(ONE_BASE+'/api/one/auth/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});route=await r.json()}catch(e){}
   if(route&&route.source==='one')openOneModal('계정 관리 이동','OpenCard One 계정 입니다. One Account 관리 페이지로 이동하시겠습니까?',{goLabel:'이동',onGo:()=>{location.href=ONE_BASE+'/manage'},cancelLabel:'취소'});
-  else openOneModal('계정 관리',email+' · AI API Chat 계정\n계정에 저장된 대화는 "계정 대화"에서 삭제할 수 있어요.',{});
+  else openOneModal('계정 관리',email+' · OpenCard AI Studio 계정\n계정에 저장된 대화는 "계정 대화"에서 삭제할 수 있어요.',{});
 }
 function cloudSafeConv(c){
   const msgs=(c.messages||[]).map(m=>{const o={};for(const k of Object.keys(m)){if(k&&k[0]==='_')continue;o[k]=m[k]}if(Array.isArray(o.attachments))o.attachments=o.attachments.map(a=>({kind:a.kind,name:a.name,mime:a.mime}));return o});
