@@ -630,11 +630,11 @@ async function oneLogout(){
 function renderOneBox(){
   const box=$('#oneBox');if(!box)return;
   if(!oneSession){
-    box.innerHTML='<div class="oh"><b>OpenCard One 로그인</b><br>로그인하면 대화내역과 API 키·설정을 계정에 저장(키·설정은 AES-256-GCM 암호화)하고 다른 기기에서 불러올 수 있어요. 한도도 늘어나요. (비로그인 10회/분 · 로그인 60회/분)</div><button class="obtn primary" id="oneLoginBtn" type="button">OpenCard One로 로그인</button>';
+    box.innerHTML='<div class="oh"><b>OpenCard One 로그인</b><br>로그인하면 대화내역과 API 키·설정을 계정에 저장(키·설정은 AES-256-GCM 암호화)하고 다른 기기에서 불러올 수 있어요.</div><button class="obtn primary" id="oneLoginBtn" type="button">OpenCard One로 로그인</button>';
     $('#oneLoginBtn').onclick=startOneLogin;
   }else{
     const email=(oneSession.user&&oneSession.user.email)||'OpenCard One';
-    box.innerHTML='<div class="ou" title="'+esc(email)+'">'+esc(email)+'</div><div class="oh">분당 60회 · 대화 자동 저장 중</div><div class="orow"><button class="obtn" id="oneCloudBtn" type="button">계정 대화</button><button class="obtn" id="oneManageBtn" type="button">계정 관리</button></div><div class="orow"><button class="obtn" id="oneLogoutBtn" type="button">로그아웃</button></div>';
+    box.innerHTML='<div class="ou" title="'+esc(email)+'">'+esc(email)+'</div><div class="oh">대화 자동 저장 중</div><div class="orow"><button class="obtn" id="oneCloudBtn" type="button">계정 대화</button><button class="obtn" id="oneManageBtn" type="button">계정 관리</button></div><div class="orow"><button class="obtn" id="oneLogoutBtn" type="button">로그아웃</button></div>';
     $('#oneCloudBtn').onclick=openCloudThreads;
     $('#oneManageBtn').onclick=openAccountManage;
     $('#oneLogoutBtn').onclick=oneLogout;
@@ -659,17 +659,6 @@ async function openAccountManage(){
   try{const r=await fetch(ONE_BASE+'/api/one/auth/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});route=await r.json()}catch(e){}
   if(route&&route.source==='one')openOneModal('계정 관리 이동','OpenCard One 계정 입니다. One Account 관리 페이지로 이동하시겠습니까?',{goLabel:'이동',onGo:()=>{location.href=ONE_BASE+'/manage'},cancelLabel:'취소'});
   else openOneModal('계정 관리',email+' · AI API Chat 계정\n계정에 저장된 대화는 "계정 대화"에서 삭제할 수 있어요.',{});
-}
-async function checkOneRate(){
-  try{
-    if(oneSession&&oneSession.expires_at&&Date.now()>oneSession.expires_at-90000)await refreshOneSession();
-    const headers={'Content-Type':'application/json'};
-    if(oneSession&&oneSession.access_token)headers['Authorization']='Bearer '+oneSession.access_token;
-    const r=await fetch(ONE_BASE+'/api/one/ai/rate',{method:'POST',headers,body:JSON.stringify({service:'ai_api_chat'})});
-    const j=await r.json().catch(()=>null);
-    if(r.status===429)return {allowed:false,retry_after:Number(j&&j.retry_after)||60};
-    return {allowed:true,remaining:j&&j.remaining,limit:j&&j.limit,scope:j&&j.scope};
-  }catch(e){return {allowed:true,offline:true}}
 }
 function cloudSafeConv(c){
   const msgs=(c.messages||[]).map(m=>{const o={};for(const k of Object.keys(m)){if(k&&k[0]==='_')continue;o[k]=m[k]}if(Array.isArray(o.attachments))o.attachments=o.attachments.map(a=>({kind:a.kind,name:a.name,mime:a.mime}));return o});
@@ -1349,15 +1338,6 @@ async function generate(conv){
   busy=true;abortCtl=new AbortController();updateSend();
   const signal=abortCtl.signal;let a=null,rounds=0;
   try{
-    const rr=await checkOneRate();
-    if(rr&&rr.allowed===false){
-      const m={id:uid(),role:'assistant',text:'',model:S.model,error:'',_streaming:false};
-      let left=Math.max(1,Number(rr.retry_after)||60);
-      const tick=()=>{m.error=left>0?('요청 한도를 초과했어요. '+left+'초 후에 다시 시도해 주세요.'):'지금 다시 시도할 수 있어요.';if(cur&&cur.messages.includes(m))renderOne(m)};
-      conv.messages.push(m);stick=true;renderAll();tick();
-      const timer=setInterval(()=>{left-=1;tick();if(left<=0)clearInterval(timer)},1000);
-      return;
-    }
     while(true){
       a={id:uid(),role:'assistant',text:'',thinking:'',toolCalls:[],model:S.model,_streaming:true};
       const t0=Date.now();
