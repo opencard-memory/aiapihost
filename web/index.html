@@ -1707,7 +1707,7 @@ async function syncStudioWithAccount(silent){
   renderProjectsUI();
   renderList();renderAll();
   if(new URLSearchParams(location.search).get('one')==='1'){try{history.replaceState({},'',location.pathname)}catch(e){}if(!oneSession)startOneLogin()}
-  if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});}
+  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('/sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg);}
   if(oneSession)syncStudioWithAccount(true);
 })();
 </script>
